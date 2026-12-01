@@ -1,4 +1,4 @@
-import { Button, ButtonGroup, Card, CardBody, CardImgOverlay, CardText, CardTitle, Col, Container, Row } from 
+import {Container, Row } from 
 "react-bootstrap"
 import dati from '../assets/data/fantasy.json'
 import { Component } from "react"
