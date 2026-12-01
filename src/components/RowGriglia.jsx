@@ -3,6 +3,7 @@ import { Button, ButtonGroup, Card, CardBody, CardImgOverlay, CardText, CardTitl
 import dati from '../assets/data/fantasy.json'
 import { Component } from "react"
 import CardLibri from "./CardLibri"
+import RowFiltri from "./RowFiltri"
 class RowGriglia extends Component{
     state = {filter:''}
     setFilter(parametro){
@@ -21,10 +22,8 @@ class RowGriglia extends Component{
         break
        }
     return <Container>
-        
-            <ButtonGroup className={this.state.filter == 'titolo' && 'btn btn-dark'} onClick={()=>this.setFilter('titolo')}>Titolo</ButtonGroup>
-            <ButtonGroup className={this.state.filter == 'crescente' && 'btn btn-dark'}  onClick={()=>this.setFilter('crescente')}>Prezzo Cresente</ButtonGroup>
-            <ButtonGroup className={this.state.filter == 'decrescente' && 'btn btn-dark'}  onClick={()=>this.setFilter('decrescente')}>Prezzo Decresente</ButtonGroup>
+
+            <RowFiltri obj={this}/>
 
             <Row >
                     <CardLibri datiFiltrati={datiFiltrati}/>
