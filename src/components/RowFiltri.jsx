@@ -1,11 +1,26 @@
-import { ButtonGroup } from "react-bootstrap"
+import { Button, ButtonGroup } from "react-bootstrap"
 
-const RowFiltri = ({obj})=>{
+const RowFiltri = ({ obj, filter }) => {
     return <>
-        <ButtonGroup className={obj.state.filter == 'titolo' && 'btn btn-dark'} onClick={()=>obj.setFilter('titolo')}>Titolo</ButtonGroup>
-            <ButtonGroup className={obj.state.filter == 'crescente' && 'btn btn-dark'}  onClick={()=>this.setFilter('crescente')}>Prezzo Cresente</ButtonGroup>
-            <ButtonGroup className={obj.state.filter == 'decrescente' && 'btn btn-dark'}  onClick={()=>this.setFilter('decrescente')}>Prezzo Decresente</ButtonGroup>
-    </> 
+     <Button 
+                variant={obj.filter === 'titolo' ? 'dark' : 'outline-dark'} 
+                onClick={() => filter('titolo')}
+            >
+                Titolo
+            </Button>
+            <Button 
+                variant={obj.filter === 'crescente' ? 'dark' : 'outline-dark'} 
+                onClick={() => filter('crescente')}
+            >
+                Prezzo Crescente
+            </Button>
+            <Button 
+                variant={obj.filter === 'decrescente' ? 'dark' : 'outline-dark'} 
+                onClick={() => filter('decrescente')}
+            >
+                Prezzo Decrescente
+            </Button>
+    </>
+           
 }
-
 export default RowFiltri

@@ -6,9 +6,8 @@ import CardLibri from "./CardLibri"
 import RowFiltri from "./RowFiltri"
 class RowGriglia extends Component{
     state = {filter:''}
-    setFilter(parametro){
-        this.setState({filter:parametro})
-        console.log(this.state)
+     setFilter = (parametro) => {
+        this.setState({ filter: parametro })
     }
     
     render(){
@@ -23,7 +22,7 @@ class RowGriglia extends Component{
        }
     return <Container>
 
-            <RowFiltri obj={this}/>
+            <RowFiltri filter={this.setFilter} obj={this.state}/>
 
             <Row >
                     <CardLibri datiFiltrati={datiFiltrati}/>
