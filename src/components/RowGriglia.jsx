@@ -2,6 +2,7 @@ import { Button, ButtonGroup, Card, CardBody, CardImgOverlay, CardText, CardTitl
 "react-bootstrap"
 import dati from '../assets/data/fantasy.json'
 import { Component } from "react"
+import CardLibri from "./CardLibri"
 class RowGriglia extends Component{
     state = {filter:''}
     setFilter(parametro){
@@ -26,17 +27,7 @@ class RowGriglia extends Component{
             <ButtonGroup className={this.state.filter == 'decrescente' && 'btn btn-dark'}  onClick={()=>this.setFilter('decrescente')}>Prezzo Decresente</ButtonGroup>
 
             <Row >
-                    {datiFiltrati.map(d=>{
-                        return <Col  key={d.asin} className="my-3" sm={12} md={6} lg={3} >
-                         <Card   style={{ width: '18rem' }}>
-                        <Card.Img  variant="top" src={d.img} />
-                        <CardBody className="p-4">
-                        <CardTitle>{d.title}</CardTitle>
-                        <CardText>{d.price}</CardText>
-                        </CardBody>
-                        </Card>
-                </Col>
-                    })}
+                    <CardLibri datiFiltrati={datiFiltrati}/>
             </Row>
     </Container>
     }
