@@ -25,8 +25,8 @@ class RowGriglia extends Component{
         <Button className={this.state.filter == 'decrescente' && 'btn btn-dark'}  onClick={()=>this.setFilter('decrescente')}>Prezzo Decresente</Button>
             <Row >
                     {datiFiltrati.map(d=>{
-                        return <Col className="my-3" sm={12} md={6} lg={3} >
-                         <Card key={d.asin}>
+                        return <Col  key={d.asin} className="my-3" sm={12} md={6} lg={3} >
+                         <Card>
                         <Card.Img className="img-fluid w-50" variant="top" src={d.img} />
                         <CardBody>
                         <CardTitle>{d.title}</CardTitle>

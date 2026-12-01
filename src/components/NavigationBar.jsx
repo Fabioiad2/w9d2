@@ -1,7 +1,7 @@
 import { Container, Nav, Navbar, NavDropdown } from "react-bootstrap"
 
 const NavigationBar = ()=>{
-    return<Navbar expand="lg" className="bg-">
+    return<Navbar variant="dark"  expand="lg" className="bg-dark" >
       <Container>
         <Navbar.Brand href="#home">Epibooks</Navbar.Brand>
         <Navbar.Toggle aria-controls="basic-navbar-nav" />
