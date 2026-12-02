@@ -1,7 +1,8 @@
-import { Button, ButtonGroup } from "react-bootstrap"
+import { Button, Col, FormControl, FormLabel, FormSelect, Row} from "react-bootstrap"
 
 const RowFiltri = ({ obj, filter }) => {
     return <>
+   
      <Button 
                 variant={obj.filter === 'titolo' ? 'dark' : 'outline-dark'} 
                 onClick={() => filter('titolo')}
