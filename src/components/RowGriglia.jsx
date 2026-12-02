@@ -9,7 +9,7 @@ class RowGriglia extends Component {
         filter: '',
         form: {
             ricerca: '',
-            prezzoMassimo: 0
+            prezzoMassimo: ''
         }
     }
     setFilter = (parametro) => {
@@ -25,7 +25,6 @@ class RowGriglia extends Component {
             }
         }
         ))
-        console.log(name.value)
     }
 
     render() {
