@@ -1,10 +1,11 @@
-import { Container, Row, Spinner } from
+import { Col, Container, Row, Spinner } from
     "react-bootstrap"
 import dati from '../assets/data/fantasy.json'
 import { Component } from "react"
 import CardLibri from "./CardLibri"
 import RowFiltri from "./RowFiltri"
 import { COMMENTS_URL } from "../config"
+import ModalReview from "./Modal"
 class RowGriglia extends Component {
     state = {
         filter: '',
@@ -72,7 +73,8 @@ class RowGriglia extends Component {
     }
 
     render() {
-
+        const { review, isLoading, showModal } = this.state;
+        const { takeInputValue, setFilter } = this;
         let datiFiltrati = [...dati]
         datiFiltrati = datiFiltrati.filter((d) =>
             d.title.toLowerCase().includes(this.state.form.ricerca.toLowerCase()) &&
@@ -90,13 +92,23 @@ class RowGriglia extends Component {
                 break
         }
         return <Container>
-
-            <RowFiltri takeInputValue={this.takeInputValue} filter={this.setFilter} obj={this.state} />
+            <ModalReview
+                review={review}
+                isLoading={isLoading}
+                showModal={showModal}
+                IsModalOpen={this.IsModalOpen}
+            />
+            <RowFiltri takeInputValue={takeInputValue} filter={setFilter} obj={this.state} />
 
             <Row >
                 <p className="my-4">{datiFiltrati.length}Libri</p>
                 {datiFiltrati.length <= 0 && <h4>Non ci sono Libri</h4>}
-                <CardLibri selectBook={this.openReviewModal} showModal={this.state.showModal} isLoading={this.state.isLoading} IsModalOpen={this.IsModalOpen} review={this.state.review} datiFiltrati={datiFiltrati} />
+                {datiFiltrati.map(d => (
+                    <Col key={d.asin} className="my-3" sm={12} md={6} lg={3} >
+                        <CardLibri obj={d} selectBook={this.openReviewModal} showModal={showModal} isLoading={isLoading} review={this.state.review} datiFiltrati={datiFiltrati} />
+                    </Col>
+                )
+                )}
             </Row>
         </Container>
     }
