@@ -1,6 +1,6 @@
 import { Button, Col, FormControl, FormLabel, FormSelect, Row } from "react-bootstrap"
 
-const RowFiltri = ({ obj, filter, takeInputValue }) => {
+const RowFiltri = ({takeInputValue, filter, obj,  }) => {
     return <>
         <Row>
 
