@@ -1,5 +1,4 @@
 import { Button, Card, CardBody, CardText, CardTitle, Col, Modal, Spinner } from "react-bootstrap"
-import ModalReview from "./Modal"
 
 const CardLibri = ({selectBook, review,obj}) => {
     return <Card className={review[0]?.elementId == obj.asin ? 'cardFocus' : ''} onClick={() => selectBook(obj.asin)} style={{ width: '18rem' }}>

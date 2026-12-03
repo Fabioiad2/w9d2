@@ -4,7 +4,7 @@ import dati from '../assets/data/fantasy.json'
 import { Component } from "react"
 import CardLibri from "./CardLibri"
 import RowFiltri from "./RowFiltri"
-import { COMMENTS_URL } from "../config"
+import { COMMENTS_URL, authHeaders } from "../config"
 import ModalReview from "./Modal"
 class RowGriglia extends Component {
     state = {
@@ -13,6 +13,12 @@ class RowGriglia extends Component {
             ricerca: '',
             prezzoMassimo: ''
         },
+        newReviewForm: {
+            comment: '',
+            rate: '',
+            elementId: ''
+        },
+        newReviewError: '',
         review: [],
         showModal: false,
         isLoading: false
@@ -20,6 +26,8 @@ class RowGriglia extends Component {
     setFilter = (parametro) => {
         this.setState({ filter: parametro })
     }
+
+  
 
     takeInputValue = (e) => {
         const { name, value } = e.target
@@ -31,14 +39,62 @@ class RowGriglia extends Component {
         }
         ))
     }
+    takeReviewInputValue = (e) => {
+        const { name, value } = e.target
+        this.setState(prev => ({
+            newReviewForm: {
+                ...prev.newReviewForm,
+                [name]: value
+            }
+        }))
+    }
+
+    newReview = async (e) => {
+        e.preventDefault()
+        const { newReviewForm, isLoading } = this.state
+        const { comment, rate, elementId } = newReviewForm
+        const voto = Number(rate)
+
+        if (isLoading || !elementId) return
+        if (!comment.trim() || !Number.isInteger(voto) || voto < 1 || voto > 5) {
+            this.setState({ newReviewError: 'Inserisci un commento e un voto da 1 a 5.' })
+            return
+        }
+
+        try {
+            this.setState({ isLoading: true, newReviewError: '' })
+            const response = await fetch(COMMENTS_URL, {
+                method: 'POST',
+                headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+                body: JSON.stringify({ comment: comment.trim(), rate: voto, elementId })
+            })
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`)
+            }
+
+            if (this.state.newReviewForm.elementId === elementId) {
+                this.setState({ newReviewForm: { comment: '', rate: '', elementId } })
+                await this.takePost(elementId)
+            }
+        } catch (err) {
+            console.error(err)
+            this.setState(prev => prev.newReviewForm.elementId === elementId
+                ? { newReviewError: 'Impossibile salvare la recensione. Riprova.' }
+                : null)
+        } finally {
+            this.setState(prev => prev.newReviewForm.elementId === elementId
+                ? { isLoading: false }
+                : null)
+        }
+    }
+
     takePost = async (bookid) => {
         try {
             this.setState(prev => ({ ...prev, isLoading: true }))
             const response = await fetch(`${COMMENTS_URL}${bookid}`, {
-                headers: {
-                    Authorization: `Bearer ${import.meta.env.VITE_API_TOKEN}`,
-                },
-            })
+                headers: authHeaders(),
+            });
 
             if (!response.ok) {
                 throw new Error()
@@ -46,13 +102,17 @@ class RowGriglia extends Component {
 
             const posts = await response.json()
 
-            this.setState(prev => ({ ...prev, review: posts }))
+            this.setState(prev => prev.newReviewForm.elementId === bookid
+                ? { review: posts }
+                : null)
         } catch (err) {
             console.log(err)
         }
         finally {
 
-            this.setState(prev => ({ ...prev, isLoading: false }))
+            this.setState(prev => prev.newReviewForm.elementId === bookid
+                ? { isLoading: false }
+                : null)
 
         }
     }
@@ -62,6 +122,11 @@ class RowGriglia extends Component {
     }
 
     openReviewModal = (bookid) => {
+        this.setState({
+            newReviewForm: { comment: '', rate: '', elementId: bookid },
+            newReviewError: '',
+            review: []
+        })
         this.takePost(bookid)
         this.IsModalOpen(true)
     }
@@ -70,11 +135,30 @@ class RowGriglia extends Component {
 
     componentDidMount() {
         this.state.review = []
+
     }
+  
+
+  deleteReview = async (obj) => {
+    try {
+        const response = await fetch(`${COMMENTS_URL}${obj._id}`, {
+            method: 'DELETE',
+            headers: authHeaders()
+        })
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`)
+        }
+
+        await this.takePost(obj.elementId)
+    } catch (error) {
+        console.error(error)
+    }
+}
 
     render() {
-        const { review, isLoading, showModal } = this.state;
-        const { takeInputValue, setFilter } = this;
+        const { review, isLoading, showModal, newReviewForm, newReviewError } = this.state;
+        const { takeInputValue, takeReviewInputValue, setFilter, newReview, deleteReview } = this;
         let datiFiltrati = [...dati]
         datiFiltrati = datiFiltrati.filter((d) =>
             d.title.toLowerCase().includes(this.state.form.ricerca.toLowerCase()) &&
@@ -93,10 +177,15 @@ class RowGriglia extends Component {
         }
         return <Container>
             <ModalReview
+                deleteReview={deleteReview}
                 review={review}
                 isLoading={isLoading}
                 showModal={showModal}
                 IsModalOpen={this.IsModalOpen}
+                newReviewForm={newReviewForm}
+                newReview={newReview}
+                newReviewError={newReviewError}
+                takeReviewInputValue={takeReviewInputValue}
             />
             <RowFiltri takeInputValue={takeInputValue} filter={setFilter} obj={this.state} />
 
