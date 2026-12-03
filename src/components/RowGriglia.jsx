@@ -1,4 +1,4 @@
-import { Container, Row } from
+import { Container, Row, Spinner } from
     "react-bootstrap"
 import dati from '../assets/data/fantasy.json'
 import { Component } from "react"
@@ -12,8 +12,9 @@ class RowGriglia extends Component {
             ricerca: '',
             prezzoMassimo: ''
         },
-       review : [],
-       showModal:false
+        review: [],
+        showModal: false,
+        isLoading: false
     }
     setFilter = (parametro) => {
         this.setState({ filter: parametro })
@@ -29,43 +30,46 @@ class RowGriglia extends Component {
         }
         ))
     }
-      takePost = async(bookid)=>{
-        try{
+    takePost = async (bookid) => {
+        try {
+            this.setState(prev => ({ ...prev, isLoading: true }))
             const response = await fetch(`${COMMENTS_URL}${bookid}`, {
-            headers: {
-            Authorization: `Bearer ${import.meta.env.VITE_API_TOKEN}`,
-            },
-        })
-            
-            if(!response.ok){
+                headers: {
+                    Authorization: `Bearer ${import.meta.env.VITE_API_TOKEN}`,
+                },
+            })
+
+            if (!response.ok) {
                 throw new Error()
             }
 
             const posts = await response.json()
 
-            this.setState(prev=>({...prev, review: posts}))
-            console.log(posts)
-        }catch(err){
+            this.setState(prev => ({ ...prev, review: posts }))
+        } catch (err) {
             console.log(err)
         }
-        finally{
+        finally {
+
+            this.setState(prev => ({ ...prev, isLoading: false }))
 
         }
-     }
+    }
+    IsModalOpen = (choice) => {
+        this.setState(prev => ({ ...prev, showModal: choice }))
 
-     openReviewModal = (bookid)=>{
+    }
+
+    openReviewModal = (bookid) => {
         this.takePost(bookid)
-        this.setState(prev=>({...prev, showModal: true}))
-     }
+        this.IsModalOpen(true)
+    }
 
-     closeModal = ()=>{
-                this.setState(prev=>({...prev, showModal: false}))
 
-     }
 
-     componentDidMount(){
-       this.state.review = []
-     }
+    componentDidMount() {
+        this.state.review = []
+    }
 
     render() {
 
@@ -92,7 +96,7 @@ class RowGriglia extends Component {
             <Row >
                 <p className="my-4">{datiFiltrati.length}Libri</p>
                 {datiFiltrati.length <= 0 && <h4>Non ci sono Libri</h4>}
-                <CardLibri closeModal={this.closeModal} showModal={this.state.showModal} review={this.state.review} openModal={this.openReviewModal} datiFiltrati={datiFiltrati} />
+                <CardLibri selectBook={this.openReviewModal} showModal={this.state.showModal} isLoading={this.state.isLoading} IsModalOpen={this.IsModalOpen} review={this.state.review} datiFiltrati={datiFiltrati} />
             </Row>
         </Container>
     }
